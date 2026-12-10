@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Code intelligence · Quarry</title>
+  <meta name="description" content="Code intelligence: Language servers: suggestions, hover, definitions, references, rename, problems, installing servers.">
+  <link rel="icon" href="../quarry.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../style.css">
+</head>
+<body>
+  <div class="wrap">
+    <header class="site">
+      <a class="brand" href="../"><img src="../quarry.svg" alt="">Quarry</a>
+      <nav class="site" aria-label="Site">
+        <a href="../docs/" aria-current="page">Documentation</a>
+        <a href="../#install">Install</a>
+        <a href="../#licensing">Licensing</a>
+        <a href="../#support">Support</a>
+        <a href="../privacy.html">Privacy</a>
+      </nav>
+    </header>
+
+    <main>
+      <div class="docs">
+      <nav class="guides" aria-label="Guides">
+        <a href="./">All guides</a>
+        <a href="install.html">Installing</a>
+        <a href="editing.html">Editing</a>
+        <a href="large-files.html">Large files</a>
+        <a href="code-intelligence.html" aria-current="page">Code intelligence</a>
+        <a href="compare.html">Compare</a>
+        <a href="git.html">Git</a>
+        <a href="terminal.html">Terminal</a>
+        <a href="find-and-replace.html">Find and replace</a>
+        <a href="json.html">JSON tools</a>
+        <a href="api-requests.html">API requests</a>
+        <a href="formatting.html">Formatting</a>
+        <a href="macros.html">Macros</a>
+        <a href="scripting.html">Scripts</a>
+        <a href="keyboard-shortcuts.html">Keyboard shortcuts</a>
+        <a href="settings.html">Settings</a>
+        <a href="benchmarks.html">Benchmarks</a>
+      </nav>
+        <article class="guide">
+<h1 id="code-intelligence">Code intelligence</h1>
+<p>Quarry uses <a href="https://microsoft.github.io/language-server-protocol/" target="_blank" rel="noopener">language servers</a>, the same ones VS Code and other editors use, to understand your code. When a file&#39;s language server is installed, its tab gets suggestions while you type, documentation on hover, Go to Definition, Find All References, Rename, code actions and live problems. Nothing has to be configured: Quarry starts the right server when you open a file and stops it when you quit. A server and every process it starts end together, also when Quarry crashes or is ended from Task Manager. Without a language server, code tabs still get the document&#39;s own words as suggestions (see <a href="editing.html">Editing</a>).</p>
+<p>A language server runs the project&#39;s own tools (its compiler, build scripts, plugins), so Quarry starts one only when the file&#39;s project folder is <a href="editing.html#trusted-folders">trusted</a>. Otherwise the status bar shows <strong>Restricted</strong>; click it to trust the folder.</p>
+<ul>
+<li><a href="#languages">Languages</a></li>
+<li><a href="#what-you-get">What you get</a></li>
+<li><a href="#rename">Rename</a></li>
+<li><a href="#code-actions">Code actions</a></li>
+<li><a href="#go-to-symbol">Go to Symbol</a></li>
+<li><a href="#problems">Problems</a></li>
+<li><a href="#installing-a-language-server">Installing a language server</a></li>
+<li><a href="#projects">Projects</a></li>
+<li><a href="#settings">Settings</a></li>
+<li><a href="#limits">Limits</a></li>
+</ul>
+<h2 id="languages">Languages</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Language</th><th>Server</th><th>Install command</th></tr></thead>
+<tbody>
+<tr><td>TypeScript, JavaScript (<code>.ts .tsx .js .jsx .mjs .cjs</code>)</td><td>TypeScript 7&#39;s built-in server (<code>tsc --lsp</code>), or <a href="https://github.com/typescript-language-server/typescript-language-server" target="_blank" rel="noopener">typescript-language-server</a> for TypeScript 5 / 6</td><td><code>npm install -g typescript-language-server</code> (with <code>typescript</code> too when none is installed)</td></tr>
+<tr><td>Python (<code>.py .pyi</code>)</td><td><a href="https://github.com/microsoft/pyright" target="_blank" rel="noopener">Pyright</a></td><td><code>npm install -g pyright</code></td></tr>
+<tr><td>Rust (<code>.rs</code>)</td><td><a href="https://rust-analyzer.github.io/" target="_blank" rel="noopener">rust-analyzer</a></td><td><code>rustup component add rust-analyzer</code></td></tr>
+<tr><td>Go (<code>.go</code>)</td><td><a href="https://pkg.go.dev/golang.org/x/tools/gopls" target="_blank" rel="noopener">gopls</a></td><td><code>go install golang.org/x/tools/gopls@latest</code></td></tr>
+<tr><td>C, C++ (<code>.c .h .cpp .hpp …</code>)</td><td><a href="https://clangd.llvm.org/" target="_blank" rel="noopener">clangd</a></td><td><code>winget install --id LLVM.LLVM -e</code></td></tr>
+<tr><td>C# (<code>.cs</code>)</td><td><a href="https://github.com/razzmatazz/csharp-language-server" target="_blank" rel="noopener">csharp-ls</a></td><td><code>dotnet tool install --global csharp-ls</code></td></tr>
+<tr><td>CSS, SCSS, Less</td><td>vscode-css-language-server</td><td><code>npm install -g vscode-langservers-extracted</code></td></tr>
+<tr><td>HTML</td><td>vscode-html-language-server</td><td><code>npm install -g vscode-langservers-extracted</code></td></tr>
+</tbody>
+</table></div>
+<p>For TypeScript, a project&#39;s own <code>node_modules\typescript</code> is used before the global one. The global one is looked for beside the <code>tsc</code> and the <code>npm</code> on your PATH, then in the Node folder of nvm-windows (<code>%NVM_SYMLINK%</code>), in Volta&#39;s folder (<code>%VOLTA_HOME%</code>) and in <code>%APPDATA%\npm</code>.</p>
+<p>A server does not have to be on PATH when it is where its installer puts it: npm&#39;s, cargo&#39;s, go&#39;s and dotnet&#39;s tool folders, and <code>LLVM\bin</code> under Program Files for clangd.</p>
+<p>JSON keeps Quarry&#39;s own <a href="json.html">JSON tools</a>. Files in <a href="large-files.html">large-file mode</a> don&#39;t use language servers.</p>
+<h2 id="what-you-get">What you get</h2>
+<div class="table-wrap"><table>
+<thead><tr><th>Keys</th><th>Action</th></tr></thead>
+<tbody>
+<tr><td><em>typing</em></td><td>Suggestions from the server; <strong>Ctrl+Space</strong> asks for them</td></tr>
+<tr><td><em>hover</em></td><td>The symbol&#39;s type and documentation</td></tr>
+<tr><td><strong>Ctrl+Shift+Space</strong></td><td>Parameter hints for the call you&#39;re typing (they also appear by themselves after <code>(</code> and <code>,</code>)</td></tr>
+<tr><td><strong>F12</strong></td><td>Go to Definition, in another tab if it&#39;s in another file</td></tr>
+<tr><td><strong>Ctrl+F12</strong></td><td>Go to Implementation</td></tr>
+<tr><td><strong>Ctrl+Shift+F12</strong></td><td>Go to Symbol in Editor: the file&#39;s classes, functions and so on, filtered as you type (or type <code>@</code> in Ctrl+P)</td></tr>
+<tr><td><strong>Ctrl+T</strong></td><td>Go to Symbol in Workspace: search the whole project&#39;s symbols by name (or type <code>#</code> in Ctrl+P)</td></tr>
+<tr><td><strong>Shift+F12</strong></td><td>Find All References, listed in a panel under the editor that takes the keyboard: ↑ / ↓ and Enter go to a reference, Esc or × closes it</td></tr>
+<tr><td><strong>F2</strong></td><td>Rename Symbol across the project: type the new name and press Enter, or Shift+Enter to preview the changes (Esc cancels). Ctrl+Z in any changed tab undoes the whole rename (see <a href="#rename">Rename</a>)</td></tr>
+<tr><td><strong>Ctrl+.</strong></td><td>Code actions: quick fixes, refactors and source actions for the cursor or the selection (see <a href="#code-actions">Code actions</a>)</td></tr>
+<tr><td><strong>F8</strong> / <strong>Shift+F8</strong></td><td>Next / previous problem</td></tr>
+</tbody>
+</table></div>
+<p>All of these are also in the <strong>Code</strong> category of the command palette, along with <strong>Go to Type Definition</strong>, <strong>Format Document with Language Server</strong> and <strong>Restart Language Servers</strong>. Quarry&#39;s own <strong>Format Document</strong> (Shift+Alt+F) is unchanged.</p>
+<p>The status bar shows the server for the file in front (for example <strong>TypeScript</strong>), and what it&#39;s doing while it indexes (<strong>rust-analyzer: Indexing 40%</strong>). Hover over it to see the project folder the server works in.</p>
+<h2 id="rename">Rename</h2>
+<p><strong>F2</strong> on a symbol opens a <strong>New name</strong> box. <strong>Enter</strong> renames it everywhere the language server finds it; <strong>Shift+Enter</strong> (or <strong>preview</strong>) shows every change first.</p>
+<ul>
+<li><strong>Open tabs</strong> get the edits in the editor, unsaved, like any edit: save them when you&#39;re ready.</li>
+<li><strong>Files that aren&#39;t open</strong> are changed on disk, in their own encoding and line endings, when there are at most five of them. A notice names them. Quarry keeps a copy of each first.</li>
+<li><strong>The Rename Preview opens instead</strong>, with nothing changed yet, when more than five files that aren&#39;t open would change, or when a file is outside the project folder or in <code>node_modules</code>.</li>
+<li><strong>Files open in a large-file tab</strong> can&#39;t take the edits: they&#39;re left alone and named.</li>
+<li><strong>Ctrl+Z undoes the whole rename</strong> in one step: in every tab it changed and in every file it wrote, which get their copies back. Press it in any tab the rename changed, as long as its last change is the rename. A tab that was showing a written file since, untouched, takes the restored file without asking.</li>
+<li><strong>When a file was edited after the rename</strong>, Ctrl+Z undoes the rename only in the tab you pressed it in, and a notice names the file that changed. The other files keep the new name. <strong>Ctrl+Y</strong> after the undo redoes the rename in that tab only.</li>
+</ul>
+<h3 id="rename-preview">Rename Preview</h3>
+<p>The preview is a tab of the bottom panel. It lists each file (an open tab, which stays unsaved, or a file that isn&#39;t open, which is written to disk) and each change, with the line it&#39;s on: the old name crossed out, the new one after it.</p>
+<ul>
+<li><strong>Check or uncheck</strong> single changes, or a whole file with its checkbox. Files outside the project or in <code>node_modules</code> start unchecked.</li>
+<li><strong>Apply</strong> makes only the checked changes, and Ctrl+Z undoes exactly those. It&#39;s unavailable with nothing checked.</li>
+<li><strong>If a file changed after the preview opened</strong> (you typed in a tab it lists, or a file changed on disk, or you opened one and edited it), Apply changes nothing and asks you to rename again, since the changes listed are no longer where they were.</li>
+<li><strong>Cancel</strong> closes the preview and changes nothing.</li>
+</ul>
+<h2 id="code-actions">Code actions</h2>
+<p><strong>Ctrl+.</strong> (or <strong>Code Actions…</strong> on the editor&#39;s right-click menu) lists what the language server offers for the cursor or the selection: fixes for the problem under the cursor, refactors such as extracting a function, and source actions such as organizing imports. The server&#39;s preferred fix comes first, marked with a star; each entry says whether it&#39;s a <strong>Quick fix</strong>, a <strong>Refactor</strong> or a <strong>Source</strong> action. Actions the server can&#39;t do here are left out; when they&#39;re all it has, they&#39;re shown greyed out, and hovering one says why.</p>
+<p>Use ↑ / ↓ and Enter, or click. Esc or a click elsewhere closes the menu without changing anything.</p>
+<ul>
+<li><strong>The change goes where a rename&#39;s would</strong>: open tabs get it unsaved, as their own undo step, and files that aren&#39;t open are written to disk under the same rules as <a href="#rename">Rename</a> (at most five, inside the project). When it would leave files out, the <strong>Change Preview</strong> opens instead, with the action&#39;s title.</li>
+<li><strong>Ctrl+Z undoes the action</strong> in every file it changed, as it does a rename.</li>
+<li><strong>Some actions run on the server</strong> (typescript-language-server&#39;s refactors, for example), which then sends its changes back; they&#39;re applied the same way.</li>
+<li><strong>Changes that create, rename or delete files</strong> aren&#39;t applied: a notice says so, and nothing changes. (TypeScript&#39;s <strong>Move to a new file</strong> still works: the server creates the empty file itself, and Quarry writes the moved code into it. Ctrl+Z empties the file again but leaves it there.)</li>
+</ul>
+<h2 id="go-to-symbol">Go to Symbol</h2>
+<p><strong>Ctrl+Shift+F12</strong> lists the symbols of the file in front (classes, methods, functions, variables), in the order they appear, each with its kind and the symbols it&#39;s inside (<code>method · Store</code>). Type to filter by name. The highlighted symbol is shown in the editor as you move through the list; <strong>Enter</strong> stays there and <strong>Esc</strong> puts the cursor back where it was.</p>
+<p><strong>Ctrl+T</strong> searches every symbol of the project by name, through each running language server that can. <strong>Enter</strong> opens the file in a tab, or switches to it, with the symbol&#39;s name selected.</p>
+<p>In <strong>Ctrl+P</strong>, typing <code>@</code> first switches to the file&#39;s symbols and <code>#</code> to the project&#39;s, as in VS Code.</p>
+<h2 id="problems">Problems</h2>
+<p>Errors and warnings from the server are underlined in the editor and marked in the gutter. Hover over an underline to read the message.</p>
+<ul>
+<li><strong>Status bar.</strong> The ✖ and ⚠ counts are for the file in front. Click them to open the <strong>Problems</strong> list.</li>
+<li><strong>Problems list.</strong> <strong>View › Problems</strong> (or the Problems tab of the bottom panel, <strong>Ctrl+J</strong>) lists the problems in every open file, errors first. Click one to go to it.</li>
+</ul>
+<h2 id="installing-a-language-server">Installing a language server</h2>
+<p>If the server for a file isn&#39;t installed, the status bar shows <strong>Install … support</strong>. Clicking it runs the install command in a terminal tab, so you can see what happens. The command runs in your home folder, never in an open folder, so a project&#39;s own files can&#39;t stand in for the program it starts. When it finishes, the servers restart and your open files connect.</p>
+<p>For TypeScript the offer depends on what you have. With TypeScript 5 or 6 installed (in the project or globally) and no typescript-language-server, it installs only typescript-language-server (<code>npm install -g typescript-language-server</code>) and leaves your TypeScript as it is. With no TypeScript at all, it installs both (<code>npm install -g typescript-language-server typescript</code>); whichever version npm installs, one of the two then serves.</p>
+<p>Install commands need the matching tool chain: Node.js for the npm ones, rustup for rust-analyzer, Go for gopls, the .NET SDK for csharp-ls. <strong>Settings › Languages › Code intelligence</strong> lists every server, says whether it&#39;s installed (click its name to see where), and has an <strong>Install…</strong> button for each missing one.</p>
+<h2 id="projects">Projects</h2>
+<p>Each server runs once per project. The project folder is the nearest folder above the file that has one of the server&#39;s marker files: <code>tsconfig.json</code> / <code>package.json</code> for TypeScript, <code>pyproject.toml</code> for Python, <code>Cargo.toml</code> for Rust, <code>go.mod</code> for Go, <code>compile_commands.json</code> for clangd, <code>*.sln</code> / <code>*.csproj</code> for C#, or <code>.git</code>.</p>
+<ul>
+<li><strong>Open folder.</strong> When the file is inside an open folder (any of them, when several are open), the search stops there, and with no marker found that folder is the project. A folder only counts when the file is really in it: <code>C:\work\app-old</code> is not inside <code>C:\work\app</code>.</li>
+<li><strong>Never too wide.</strong> A drive root or your home folder is never used as a project, so a server doesn&#39;t try to index the whole disk.</li>
+</ul>
+<h2 id="settings">Settings</h2>
+<p><strong>Settings › Languages › Code intelligence</strong>:</p>
+<ul>
+<li><strong>Code intelligence</strong>: everything on or off.</li>
+<li><strong>Each server</strong>: one line with a status dot (green installed, amber missing, hollow switched off), an <strong>Install…</strong> button when it&#39;s missing, and a switch to turn it off. Click the server&#39;s name to see where it&#39;s installed and to type your own command line (for example <code>&quot;C:\LLVM\bin\clangd.exe&quot; --background-index</code>). Empty means the default.</li>
+<li><strong>Restart language servers</strong>: after installing or updating one outside Quarry.</li>
+</ul>
+<h2 id="limits">Limits</h2>
+<ul>
+<li><strong>Code actions</strong> whose changes create, rename or delete files aren&#39;t applied.</li>
+<li><strong>Rename</strong> writes at most five files that aren&#39;t open without a preview, and never one outside the project folder or in <code>node_modules</code> unless you check it in the preview (see <a href="#rename">Rename</a>).</li>
+<li><strong>Hover links.</strong> Documentation from servers is shown with scripts and styles removed, and its links open in your browser.</li>
+<li><strong>Pull diagnostics.</strong> Servers that only report problems when asked (TypeScript 7) are asked after each pause in typing, for every open file of the project.</li>
+</ul>
+        </article>
+      </div>
+    </main>
+
+    <footer class="site">
+      <span>© 2026 Stephen Shirey. All rights reserved.</span>
+      <span><a href="../privacy.html">Privacy policy</a> · <a href="../terms.html">Terms of sale</a> · <a href="../refunds.html">Refunds</a> · <a href="https://github.com/smspgh/Quarry/issues" target="_blank" rel="noopener">Support</a> · <a href="../license.html">License</a></span>
+    </footer>
+  </div>
+</body>
+</html>
